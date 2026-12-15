@@ -8,11 +8,11 @@ The goal is code that is **lean, readable, and direct**. Write the simplest thin
 
 ## Commands
 
-| Command | Use |
-| --- | --- |
-| `pnpm dev` | Dev server |
+| Command      | Use                                                            |
+| ------------ | -------------------------------------------------------------- |
+| `pnpm dev`   | Dev server                                                     |
 | `pnpm check` | Lint, format, sort imports and Tailwind classes (writes fixes) |
-| `pnpm build` | Production build, then `tsc --noEmit` |
+| `pnpm build` | Production build, then `tsc --noEmit`                          |
 
 Run `pnpm check` and `pnpm build` after every change. Both must pass. There is no ESLint or Prettier: don't add them.
 
@@ -45,15 +45,15 @@ src/
 
 ## 3. Naming
 
-| Thing | Convention | Example |
-| --- | --- | --- |
-| Files and folders | kebab-case | `app-sidebar.tsx`, `table-events.ts` |
-| Components | PascalCase | `AppSidebar`, `DataTable` |
-| Hooks | `use` + camelCase | `useAuth`, `useTheme` |
-| Types | PascalCase, no `I` prefix, no `Props` interface soup | `MenuItem`, `PageProps` |
-| Constants, singletons | camelCase | `queryClient`, `auth`, `menu` |
-| Booleans | `is`/`has`/`can` or an adjective | `isOpen`, `fluid`, `disabled` |
-| Event props | `on` + Event | `onSelect`, `onOpenChange` |
+| Thing                 | Convention                                           | Example                              |
+| --------------------- | ---------------------------------------------------- | ------------------------------------ |
+| Files and folders     | kebab-case                                           | `app-sidebar.tsx`, `table-events.ts` |
+| Components            | PascalCase                                           | `AppSidebar`, `DataTable`            |
+| Hooks                 | `use` + camelCase                                    | `useAuth`, `useTheme`                |
+| Types                 | PascalCase, no `I` prefix, no `Props` interface soup | `MenuItem`, `PageProps`              |
+| Constants, singletons | camelCase                                            | `queryClient`, `auth`, `menu`        |
+| Booleans              | `is`/`has`/`can` or an adjective                     | `isOpen`, `fluid`, `disabled`        |
+| Event props           | `on` + Event                                         | `onSelect`, `onOpenChange`           |
 
 ## 4. Components
 
@@ -81,14 +81,14 @@ Theme tokens live in `src/lib/styles.css`. There is no `tailwind.config`.
 
 ## 6. Use what exists before writing markup
 
-| Need | Use |
-| --- | --- |
-| Page layout and title | `Page` (`fluid` for wide tables) |
-| Dialog | `Modal` / `ModalClose` |
-| Form fields | `FieldText`, `FieldDate`, `FieldPick`, `FieldCheck`, `SubmitButton` inside `FieldGroup` |
-| Server-driven list | `DataTable` + `createColumns` |
-| Empty / message / loading | `Empty`, `Alert`, `Skeleton`, `Spinner` |
-| Labels, dividers, tips | `Badge`, `Separator`, `Tooltip` |
+| Need                      | Use                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| Page layout and title     | `Page` (`fluid` for wide tables)                                                        |
+| Dialog                    | `Modal` / `ModalClose`                                                                  |
+| Form fields               | `FieldText`, `FieldDate`, `FieldPick`, `FieldCheck`, `SubmitButton` inside `FieldGroup` |
+| Server-driven list        | `DataTable` + `createColumns`                                                           |
+| Empty / message / loading | `Empty`, `Alert`, `Skeleton`, `Spinner`                                                 |
+| Labels, dividers, tips    | `Badge`, `Separator`, `Tooltip`                                                         |
 
 - New shadcn component: `pnpm dlx shadcn@latest add <name>`, then `pnpm check`.
 - **Don't edit generated shadcn files** to silence lint. Turn the rule off for that file in `biome.json` `overrides`.
@@ -97,7 +97,7 @@ Theme tokens live in `src/lib/styles.css`. There is no `tailwind.config`.
 
 ## 7. Routing
 
-- Create a page: `src/routes/_app/<path>.tsx` with `createFileRoute`, then add it to `menu` in `src/lib/app.ts`.
+- Create a page: `src/routes/_app/<path>.tsx` with `createFileRoute`, then add a permission with its path on the Permissions page and grant it to a role. The sidebar menu comes from the server (`/auth/me`).
 - `_app.tsx` is the auth guard. Don't re-check auth inside pages.
 - Use route context (`queryClient`, `auth`) in `beforeLoad` / `loader`.
 - Navigate with `<Link>` / `useNavigate`, typed paths only. No hardcoded `href` for internal routes, no `window.location`.
@@ -106,7 +106,7 @@ Theme tokens live in `src/lib/styles.css`. There is no `tailwind.config`.
 
 ## 8. Data and state
 
-- **All HTTP goes through `api`** from `@/lib/api`. Don't create other axios instances or call `fetch` directly. It already adds the bearer token, handles 401/session expiry, and turns error bodies into `Error`s, so don't repeat that logic.
+- **All HTTP goes through `api`** from `@/lib/api`. Don't create other axios instances or call `fetch` directly. It already sends the session cookie, handles 401/session expiry, and turns error bodies into `Error`s, so don't repeat that logic.
 - **TanStack Query owns server data.** Reads with `useQuery` (or `DataTable`'s `fetchPage`), writes with `useMutation` + `queryClient.invalidateQueries`.
 - **Everything that changes a request goes in the query key** (ids, filters, sorting, page size). Keys start with the resource name: `['users', id]`.
 - Never copy query data into `useState`. Derive from it.
@@ -123,7 +123,7 @@ Theme tokens live in `src/lib/styles.css`. There is no `tailwind.config`.
 - Submit through `form.handleSubmit()` and `SubmitButton`, which handles pending/disabled state.
 - Server errors: show with `Alert` (from the mutation's `error.message`).
 - Custom fields follow the pattern: `data-invalid` on `Field`, `aria-invalid` on the control.
-- `src/routes/_app/forms.tsx` is the reference for every field type.
+- `src/routes/_app/users.tsx` is the reference for a dialog form (text, select and multiselect fields).
 
 ## 10. Tables
 

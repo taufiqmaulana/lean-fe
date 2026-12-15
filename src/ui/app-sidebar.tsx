@@ -1,6 +1,8 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { app, menu } from '@/lib/app'
+import { app, toMenu } from '@/lib/app'
+import { meQuery } from '@/lib/auth'
 import { NavMenu } from '@/ui/nav-menu'
 import {
   Sidebar,
@@ -16,6 +18,7 @@ import {
 export function AppSidebar() {
   const { setOpenMobile } = useSidebar()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { data: me } = useSuspenseQuery(meQuery)
 
   // Close the mobile sheet after navigating
   // biome-ignore lint/correctness/useExhaustiveDependencies: run on pathname change only
@@ -44,7 +47,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMenu label="Menu" items={menu} />
+        <NavMenu label="Menu" items={toMenu(me.menu)} />
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

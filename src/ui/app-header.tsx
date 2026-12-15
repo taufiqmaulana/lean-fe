@@ -1,7 +1,9 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronRightIcon } from 'lucide-react'
 import { Fragment } from 'react'
-import { app, menuTrail } from '@/lib/app'
+import { app, menuTrail, toMenu } from '@/lib/app'
+import { meQuery } from '@/lib/auth'
 import { NavUser } from '@/ui/nav-user'
 import { Separator } from '@/ui/separator'
 import { SidebarTrigger } from '@/ui/sidebar'
@@ -31,7 +33,8 @@ export function AppHeader() {
 /** Where the current page sits in the menu; only the last crumb shows on small screens. */
 function Breadcrumbs() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const trail = menuTrail(pathname)
+  const { data: me } = useSuspenseQuery(meQuery)
+  const trail = menuTrail(pathname, toMenu(me.menu))
   const crumbs = trail.length ? trail : [{ title: app.title }]
 
   return (
@@ -40,7 +43,7 @@ function Breadcrumbs() {
         {crumbs.map((item, i) => {
           const last = i === crumbs.length - 1
           return (
-            <Fragment key={item.title}>
+            <Fragment key={'id' in item ? item.id : item.title}>
               <li className={last ? 'min-w-0' : 'hidden md:block'}>
                 {last ? (
                   <span aria-current="page" className="text-foreground block truncate font-medium">

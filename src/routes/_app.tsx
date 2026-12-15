@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { meQuery } from '@/lib/auth'
 import { AppHeader } from '@/ui/app-header'
 import { AppSidebar } from '@/ui/app-sidebar'
 import { SidebarInset, SidebarProvider } from '@/ui/sidebar'
@@ -16,6 +17,8 @@ export const Route = createFileRoute('/_app')({
       })
     }
   },
+  // The menu comes from the server; a rejected session redirects via the api client
+  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   component: AppLayout,
 })
 

@@ -36,7 +36,7 @@ export function NavMenu({ items, label }: { items: MenuItem[]; label?: string })
       {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => (
-          <TopItem key={item.title} item={item} pathname={pathname} />
+          <TopItem key={item.id} item={item} pathname={pathname} />
         ))}
       </SidebarMenu>
     </SidebarGroup>
@@ -115,7 +115,7 @@ function TopItem({ item, pathname }: ItemProps) {
       <CollapsibleContent>
         <SidebarMenuSub>
           {item.items.map((child) => (
-            <SubItem key={child.title} item={child} pathname={pathname} />
+            <SubItem key={child.id} item={child} pathname={pathname} />
           ))}
         </SidebarMenuSub>
       </CollapsibleContent>
@@ -153,7 +153,7 @@ function SubItem({ item, pathname }: ItemProps) {
       <CollapsibleContent>
         <SidebarMenuSub>
           {item.items.map((child) => (
-            <SubItem key={child.title} item={child} pathname={pathname} />
+            <SubItem key={child.id} item={child} pathname={pathname} />
           ))}
         </SidebarMenuSub>
       </CollapsibleContent>
@@ -166,7 +166,7 @@ function FlyoutItems({ items, pathname }: { items: MenuItem[]; pathname: string 
     const Icon = item.icon
     if (item.items) {
       return (
-        <DropdownMenuSub key={item.title}>
+        <DropdownMenuSub key={item.id}>
           <DropdownMenuSubTrigger>
             {Icon && <Icon />}
             {item.title}
@@ -180,7 +180,7 @@ function FlyoutItems({ items, pathname }: { items: MenuItem[]; pathname: string 
       )
     }
     return (
-      <DropdownMenuItem key={item.title} render={<Link to={item.to} />}>
+      <DropdownMenuItem key={item.id} render={<Link to={item.to} />}>
         {Icon && <Icon />}
         {item.title}
         {isMenuItemActive(item, pathname) && <CheckIcon className="ml-auto" />}

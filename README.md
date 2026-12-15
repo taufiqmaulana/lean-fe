@@ -4,19 +4,19 @@ A lean, opinionated frontend base for admin-style apps: a collapsible multilevel
 
 ## Stack
 
-| Concern | Tool |
-| --- | --- |
-| UI | React 19, TypeScript 7 |
-| Build | Vite 8 |
-| Styling | Tailwind CSS v4 (CSS-first, no config file) |
-| Components | shadcn/ui (Base UI primitives, Nova preset), lucide icons |
-| Routing | TanStack Router (file-based, type-safe) |
-| HTTP | axios |
-| Server state | TanStack Query |
-| Tables | TanStack Table v9 + TanStack Virtual |
-| Devtools | TanStack Devtools (Router, Query and a custom Data Tables panel) |
-| Lint & format | Biome |
-| Package manager | pnpm |
+| Concern         | Tool                                                             |
+| --------------- | ---------------------------------------------------------------- |
+| UI              | React 19, TypeScript 7                                           |
+| Build           | Vite 8                                                           |
+| Styling         | Tailwind CSS v4 (CSS-first, no config file)                      |
+| Components      | shadcn/ui (Base UI primitives, Nova preset), lucide icons        |
+| Routing         | TanStack Router (file-based, type-safe)                          |
+| HTTP            | axios                                                            |
+| Server state    | TanStack Query                                                   |
+| Tables          | TanStack Table v9 + TanStack Virtual                             |
+| Devtools        | TanStack Devtools (Router, Query and a custom Data Tables panel) |
+| Lint & format   | Biome                                                            |
+| Package manager | pnpm                                                             |
 
 ## Getting started
 
@@ -27,24 +27,24 @@ pnpm install
 pnpm dev
 ```
 
-Open the URL Vite prints and sign in with the demo account: **demo.user@example.com / password**.
+Start the backend first (`../backend`, `./mvnw quarkus:dev`); Vite proxies `/api` to it on port 8080. Open the URL Vite prints and sign in as **admin / admin** (created on an empty dev database).
 
-| Script | What it does |
-| --- | --- |
-| `pnpm dev` | Dev server with HMR and devtools |
-| `pnpm build` | Production build to `dist/`, then type-check |
-| `pnpm preview` | Serve the production build locally |
-| `pnpm check` | Lint, format and sort imports and Tailwind classes (writes fixes) |
+| Script         | What it does                                                      |
+| -------------- | ----------------------------------------------------------------- |
+| `pnpm dev`     | Dev server with HMR and devtools                                  |
+| `pnpm build`   | Production build to `dist/`, then type-check                      |
+| `pnpm preview` | Serve the production build locally                                |
+| `pnpm check`   | Lint, format and sort imports and Tailwind classes (writes fixes) |
 
 Run `pnpm check` and `pnpm build` before committing.
 
 ### Environment variables
 
-| Variable | Used by | Default |
-| --- | --- | --- |
-| `VITE_API_URL` | `src/lib/api.ts`, base URL for API requests | `''` (same origin) |
-| `VITE_APP_TITLE` | `src/lib/app.ts`, app name in the sidebar, login page and browser tab | `Lean FE` |
-| `VITE_APP_DESCRIPTION` | `src/lib/app.ts`, tagline under the app name | `Admin console` |
+| Variable               | Used by                                                               | Default         |
+| ---------------------- | --------------------------------------------------------------------- | --------------- |
+| `VITE_API_URL`         | `src/lib/api.ts`, base URL for API requests                           | `/api`          |
+| `VITE_APP_TITLE`       | `src/lib/app.ts`, app name in the sidebar, login page and browser tab | `Lean FE`       |
+| `VITE_APP_DESCRIPTION` | `src/lib/app.ts`, tagline under the app name                          | `Admin console` |
 
 Vite inlines `VITE_*` variables at build time, so each environment needs its own build. Put local values in `.env.local` in the project root, which git ignores.
 
@@ -59,12 +59,12 @@ lean-fe/
 │  │  ├─ main.tsx           # App bootstrap: providers, devtools mount
 │  │  ├─ router.ts          # Router instance and context (queryClient, auth)
 │  │  ├─ query.ts           # QueryClient defaults
-│  │  ├─ api.ts             # axios client: base URL, bearer token, session timeout
+│  │  ├─ api.ts             # axios client: base URL, cookie session, session timeout, fetchPage
 │  │  ├─ auth.ts            # Session store, useAuth(), safeRedirect()
 │  │  ├─ theme.tsx          # ThemeProvider and useTheme() (light/dark/system)
 │  │  ├─ app.ts             # App title/icon and the sidebar menu definition
 │  │  ├─ table-events.ts    # Typed devtools events emitted by DataTable
-│  │  ├─ demo.ts            # Mock login and mock users API (replace with real API)
+│  │  ├─ admin.ts           # User-management types, tree helpers
 │  │  ├─ styles.css         # Tailwind entry and theme tokens
 │  │  ├─ utils.ts           # cn() class-name helper
 │  │  ├─ hooks/             # Shared React hooks
@@ -75,11 +75,10 @@ lean-fe/
 │  │  ├─ _app.tsx           # Protected layout: auth guard, sidebar, header
 │  │  └─ _app/              # Every signed-in page lives here
 │  │     ├─ index.tsx       # /
-│  │     ├─ users.tsx       # /users (DataTable example)
-│     ├─ forms.tsx       # /forms (every input, validated with TanStack Form + zod)
-│  │     ├─ profile.tsx     # /profile
-│  │     ├─ reports/…       # /reports/sales, /reports/inventory/{stock,movement}
-│  │     └─ settings/…      # /settings/{general,security}
+│  │     ├─ users.tsx       # /users (DataTable + add/edit dialog reference)
+│  │     ├─ roles.tsx, groups.tsx, sessions.tsx
+│  │     ├─ permissions.tsx # /permissions (the menu tree)
+│  │     └─ profile.tsx     # /profile
 │  └─ ui/                   # Every React component, flat
 │     ├─ button.tsx, card.tsx, sidebar.tsx, …   # shadcn primitives (CLI-managed)
 │     ├─ app-sidebar.tsx, app-header.tsx        # App shell
@@ -132,13 +131,13 @@ Biome enforces formatting and lint rules. Run `pnpm check` to apply them; there 
 
 ### Naming
 
-| Thing | Convention | Example |
-| --- | --- | --- |
-| Files and folders | kebab-case | `app-sidebar.tsx`, `table-events.ts` |
-| Components | PascalCase | `AppSidebar`, `DataTable` |
-| Hooks | `use` + camelCase | `useAuth`, `useTheme` |
-| Types | PascalCase, no `I` prefix | `MenuItem`, `DataTableQuery` |
-| Constants and singletons | camelCase | `queryClient`, `auth`, `menu` |
+| Thing                    | Convention                | Example                              |
+| ------------------------ | ------------------------- | ------------------------------------ |
+| Files and folders        | kebab-case                | `app-sidebar.tsx`, `table-events.ts` |
+| Components               | PascalCase                | `AppSidebar`, `DataTable`            |
+| Hooks                    | `use` + camelCase         | `useAuth`, `useTheme`                |
+| Types                    | PascalCase, no `I` prefix | `MenuItem`, `DataTableQuery`         |
+| Constants and singletons | camelCase                 | `queryClient`, `auth`, `menu`        |
 
 ### Components and styling
 
@@ -164,7 +163,7 @@ Follow the shadcn/ui rules:
 
 ### Comments
 
-Explain *why*, not *what*: constraints, workarounds and non-obvious decisions. Code that is self-explanatory needs no comment.
+Explain _why_, not _what_: constraints, workarounds and non-obvious decisions. Code that is self-explanatory needs no comment.
 
 ## How to
 
@@ -188,18 +187,18 @@ Explain *why*, not *what*: constraints, workarounds and non-obvious decisions. C
    }
    ```
 
-2. Add it to `menu` in `src/lib/app.ts` so it shows in the sidebar. Items nest to any depth with `items`; the active item and its parents highlight automatically.
+2. On the Permissions page, add an entry whose path is the page URL and grant it to a role. The sidebar menu is built from the permissions the signed-in user holds; entries nest to any depth, and the backend accepts the page's API only for roles granted that path (`@RolesAllowed("/orders")`). Offer a new menu icon by adding it to `menuIcons` in `src/lib/app.ts`.
 
 ### Build a form
 
 Create the form with TanStack Form's `useForm` and a zod schema, then add one line per field with the components from `@/ui/form`. Each shows its label, description and errors, and wires up the value and handlers itself. `name` only accepts fields whose value fits the component, so `<FieldDate name="email">` is a type error. Errors appear once a field is touched; submitting touches every field.
 
-| Component | `type` | Value |
-| --- | --- | --- |
-| `FieldText` | `text` (default), `email`, `password`, `number`, `textarea`, … | `string` (`number \| undefined` for `number`) |
-| `FieldDate` | — | `Date \| undefined` |
-| `FieldPick` | `select` (default), `multiselect`, `radio` | `string \| null`, `string[]` for `multiselect` |
-| `FieldCheck` | `checkbox` (default), `switch` | `boolean` |
+| Component    | `type`                                                         | Value                                          |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------- |
+| `FieldText`  | `text` (default), `email`, `password`, `number`, `textarea`, … | `string` (`number \| undefined` for `number`)  |
+| `FieldDate`  | —                                                              | `Date \| undefined`                            |
+| `FieldPick`  | `select` (default), `multiselect`, `radio`                     | `string \| null`, `string[]` for `multiselect` |
+| `FieldCheck` | `checkbox` (default), `switch`                                 | `boolean`                                      |
 
 ```tsx
 const form = useForm({
@@ -219,7 +218,7 @@ const form = useForm({
 
 `FieldPick` options are `{ label, value, icon?, description? }`. `icon` takes a lucide icon (`icon: ShieldIcon`) and shows in the list, the selected value and multiselect chips; `description` shows under radio options.
 
-`src/routes/_app/forms.tsx` uses every field type.
+`src/routes/_app/users.tsx` shows text, select and multiselect fields in a dialog.
 
 ### Add a server-driven table
 
@@ -259,10 +258,10 @@ Components land in `src/ui`. Run `pnpm check` afterwards to apply the project's 
 
 ### Connect a real backend
 
-- **Login:** in `src/lib/auth.ts`, replace `mockLogin` in `auth.login` with a call to your endpoint that returns `{ token, user }`.
-- **Data:** use the axios instance `api` from `src/lib/api.ts`, e.g. `(await api.get<User[]>('/users')).data`. It adds `Authorization: Bearer <token>` and turns server error bodies (`{ message }`) into `Error`s. When an authenticated request gets a 401, it ends the session and the user lands on `/login` with a "Session expired" notice, then returns to the same page after signing in.
-- **Set `VITE_API_URL`** for each environment.
-- **Delete `src/lib/demo.ts`** once nothing imports it.
+- **Login:** `auth.login` posts to `/api/auth/login`; the server sets an HttpOnly `SESSION` cookie and returns the user and their menu. `auth.logout` posts to `/api/auth/logout`.
+- **Data:** use the axios instance `api` from `src/lib/api.ts`, e.g. `(await api.get<User>('/users/1')).data`. The browser sends the session cookie; `api` turns server error bodies (`{ message }`) into `Error`s. When a request gets a 401 (expired, logged out, or the session was deleted by an admin), it ends the session and the user lands on `/login` with a "Session expired" notice, then returns to the same page after signing in.
+- **Paged lists:** `fetchPage<T>('/users')` adapts a paged endpoint to `DataTable` (`page`, `size`, `sort=name,-createdDate`, one query param per column filter).
+- **Set `VITE_API_URL`** when the API is not served at `/api` on the same origin. A different origin needs CORS with credentials on the backend.
 
 The route guard only hides pages from signed-out users; the API must still check the token on every request.
 

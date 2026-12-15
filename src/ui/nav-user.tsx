@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronDownIcon, LogOutIcon, UserIcon } from 'lucide-react'
-import { auth, type User, useAuth } from '@/lib/auth'
-import { Avatar, AvatarFallback, AvatarImage } from '@/ui/avatar'
+import { auth, type Me, useAuth } from '@/lib/auth'
+import { Avatar, AvatarFallback } from '@/ui/avatar'
 import { Button } from '@/ui/button'
 import {
   DropdownMenu,
@@ -20,10 +20,9 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase())
     .join('')
 
-export function UserAvatar({ user, className }: { user: User; className?: string }) {
+export function UserAvatar({ user, className }: { user: Me; className?: string }) {
   return (
     <Avatar className={className}>
-      {user.avatar && <AvatarImage src={user.avatar} alt={user.name} />}
       <AvatarFallback>{initials(user.name)}</AvatarFallback>
     </Avatar>
   )
@@ -44,7 +43,7 @@ export function NavUser() {
         <div className="hidden max-w-40 text-left text-sm leading-tight sm:grid">
           <span className="truncate font-medium">{user.name}</span>
           <span className="text-muted-foreground truncate text-xs font-normal">
-            {user.description}
+            {user.position ?? user.username}
           </span>
         </div>
         <ChevronDownIcon className="text-muted-foreground hidden sm:block" />
@@ -55,9 +54,11 @@ export function NavUser() {
             <UserAvatar user={user} className="size-10" />
             <div className="grid min-w-0 flex-1 leading-tight">
               <span className="truncate text-sm font-medium">{user.name}</span>
-              <span className="text-muted-foreground truncate text-xs">{user.email}</span>
-              {user.description && (
-                <span className="text-muted-foreground truncate text-xs">{user.description}</span>
+              <span className="text-muted-foreground truncate text-xs">
+                {user.email ?? user.username}
+              </span>
+              {user.position && (
+                <span className="text-muted-foreground truncate text-xs">{user.position}</span>
               )}
             </div>
           </DropdownMenuLabel>

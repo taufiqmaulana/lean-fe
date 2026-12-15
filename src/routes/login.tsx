@@ -4,10 +4,9 @@ import { CircleAlertIcon, ClockIcon } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { app } from '@/lib/app'
 import { auth, safeRedirect } from '@/lib/auth'
-import { demoCredentials } from '@/lib/demo'
 import { Alert, AlertDescription, AlertTitle } from '@/ui/alert'
 import { Button } from '@/ui/button'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/ui/field'
+import { Field, FieldGroup, FieldLabel } from '@/ui/field'
 import { Input } from '@/ui/input'
 import { Spinner } from '@/ui/spinner'
 import { ThemeToggle } from '@/ui/theme-toggle'
@@ -31,15 +30,15 @@ function Login() {
   const search = Route.useSearch()
 
   const login = useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) =>
-      auth.login(email, password),
+    mutationFn: (credentials: { login: string; password: string }) =>
+      auth.login(credentials.login, credentials.password),
     onSuccess: () => router.navigate({ href: safeRedirect(search.redirect), replace: true }),
   })
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    login.mutate({ email: String(form.get('email')), password: String(form.get('password')) })
+    login.mutate({ login: String(form.get('login')), password: String(form.get('password')) })
   }
 
   return (
@@ -61,7 +60,7 @@ function Login() {
             Everything you need to run your workspace, in one place.
           </h2>
           <p className="text-white/75">
-            {app.description} for managing users, reports and settings.
+            {app.description} for managing users, roles, groups and permissions.
           </p>
         </div>
         <p className="relative text-sm text-white/60">
@@ -103,13 +102,11 @@ function Login() {
                 </Alert>
               )}
               <Field data-invalid={login.isError || undefined}>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="login">Username or email</FieldLabel>
                 <Input
-                  id="email"
-                  name="email"
-                  type="email"
+                  id="login"
+                  name="login"
                   autoComplete="username"
-                  placeholder="you@example.com"
                   aria-invalid={login.isError || undefined}
                   required
                   autoFocus
@@ -131,9 +128,6 @@ function Login() {
                   {login.isPending && <Spinner data-icon="inline-start" />}
                   Sign in
                 </Button>
-                <FieldDescription className="text-center">
-                  Demo: {demoCredentials.email} / {demoCredentials.password}
-                </FieldDescription>
               </Field>
             </FieldGroup>
           </form>
