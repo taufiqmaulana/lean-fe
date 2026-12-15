@@ -52,6 +52,9 @@ function useBranchOpen(active: boolean) {
   return [open, setOpen] as const
 }
 
+/** Brand-colored label for the current page; hover stays neutral. */
+const activeText = 'data-active:text-sidebar-primary dark:data-active:text-indigo-300'
+
 const chevron = (
   <ChevronRightIcon className="ml-auto transition-transform in-data-panel-open:rotate-90" />
 )
@@ -65,7 +68,12 @@ function TopItem({ item, pathname }: ItemProps) {
   if (!item.items) {
     return (
       <SidebarMenuItem>
-        <SidebarMenuButton isActive={active} tooltip={item.title} render={<Link to={item.to} />}>
+        <SidebarMenuButton
+          isActive={active}
+          tooltip={item.title}
+          className={activeText}
+          render={<Link to={item.to} />}
+        >
           {Icon && <Icon />}
           <span>{item.title}</span>
         </SidebarMenuButton>
@@ -79,7 +87,9 @@ function TopItem({ item, pathname }: ItemProps) {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<SidebarMenuButton isActive={active} tooltip={item.title} />}
+            render={
+              <SidebarMenuButton isActive={active} tooltip={item.title} className={activeText} />
+            }
           >
             {Icon && <Icon />}
             <span>{item.title}</span>
@@ -121,7 +131,11 @@ function SubItem({ item, pathname }: ItemProps) {
   if (!item.items) {
     return (
       <SidebarMenuSubItem>
-        <SidebarMenuSubButton isActive={active} render={<Link to={item.to} />}>
+        <SidebarMenuSubButton
+          isActive={active}
+          className={activeText}
+          render={<Link to={item.to} />}
+        >
           {Icon && <Icon />}
           <span>{item.title}</span>
         </SidebarMenuSubButton>

@@ -62,3 +62,10 @@ export function isMenuItemActive(item: MenuItem, pathname: string): boolean {
   }
   return item.items?.some((child) => isMenuItemActive(child, pathname)) ?? false
 }
+
+/** The chain of menu items from the top level down to the active page, for breadcrumbs. */
+export function menuTrail(pathname: string, items: MenuItem[] = menu): MenuItem[] {
+  const item = items.find((i) => isMenuItemActive(i, pathname))
+  if (!item) return []
+  return [item, ...(item.items ? menuTrail(pathname, item.items) : [])]
+}

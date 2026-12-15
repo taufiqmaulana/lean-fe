@@ -22,12 +22,17 @@ export function AppSidebar() {
   useEffect(() => setOpenMobile(false), [pathname])
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip={app.title} render={<Link to="/" />}>
-              <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+            <SidebarMenuButton
+              size="lg"
+              tooltip={app.title}
+              className="hover:bg-transparent active:bg-transparent"
+              render={<Link to="/" />}
+            >
+              <div className="from-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg bg-linear-to-br to-violet-500 shadow-sm">
                 <app.icon />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">

@@ -25,7 +25,8 @@ function AppLayout() {
       <AppSidebar />
       {/* overflow-clip, not overflow-hidden: a hidden element can still be scrolled
           programmatically (e.g. on focus), which would push the header off screen */}
-      <SidebarInset className="min-h-0 overflow-clip">
+      {/* Inset variant: content floats as a rounded panel on the sidebar background */}
+      <SidebarInset className="ring-border min-h-0 overflow-clip md:ring-1">
         <AppHeader />
         {/* relative: makes this the containing block for absolutely positioned
             descendants (Base UI's hidden native inputs), so they scroll with the content */}
