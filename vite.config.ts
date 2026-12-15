@@ -10,6 +10,8 @@ const src = `${projectRoot}src`
 
 export default defineConfig({
   root: 'src/lib',
+  // Read .env files from the project root, not from `root`
+  envDir: projectRoot,
   build: { outDir: `${projectRoot}dist`, emptyOutDir: true },
   plugins: [
     // Must be first: it annotates JSX before other plugins transform it

@@ -13,7 +13,11 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # Vite inlines VITE_* vars at build time
 ARG VITE_API_URL=""
-ENV VITE_API_URL=$VITE_API_URL
+ARG VITE_APP_TITLE=""
+ARG VITE_APP_DESCRIPTION=""
+ENV VITE_API_URL=$VITE_API_URL \
+    VITE_APP_TITLE=$VITE_APP_TITLE \
+    VITE_APP_DESCRIPTION=$VITE_APP_DESCRIPTION
 RUN pnpm build
 
 # ---- serve ----

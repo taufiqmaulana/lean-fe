@@ -10,9 +10,10 @@ import {
   UsersIcon,
 } from 'lucide-react'
 
+// Set VITE_APP_TITLE / VITE_APP_DESCRIPTION per environment; `||` also falls back on empty values
 export const app = {
-  title: 'Lean FE',
-  description: 'Admin console',
+  title: import.meta.env.VITE_APP_TITLE || 'Lean FE',
+  description: import.meta.env.VITE_APP_DESCRIPTION || 'Admin console',
   icon: BoxesIcon,
 }
 

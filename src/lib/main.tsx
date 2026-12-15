@@ -6,6 +6,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { app } from '@/lib/app'
 import { queryClient } from '@/lib/query'
 import { router } from '@/lib/router'
 import { ThemeProvider } from '@/lib/theme'
@@ -14,6 +15,8 @@ import { TooltipProvider } from '@/ui/tooltip'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element #root not found')
+
+document.title = app.title
 
 createRoot(root).render(
   <StrictMode>
