@@ -26,6 +26,20 @@
       }
     },
     {
+      "includes": ["src/ui/input-group.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": { "useSemanticElements": "off", "useKeyWithClickEvents": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["src/ui/calendar.tsx"],
+      "linter": {
+        "rules": { "correctness": { "noComponentHookFactories": "off" } }
+      }
+    },
+    {
       "includes": ["src/ui/sidebar.tsx"],
       "linter": {
         "rules": {

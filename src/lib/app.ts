@@ -2,6 +2,7 @@ import type { LinkProps } from '@tanstack/react-router'
 import {
   BarChart3Icon,
   BoxesIcon,
+  ClipboardListIcon,
   LayoutDashboardIcon,
   type LucideIcon,
   PackageIcon,
@@ -26,6 +27,7 @@ export type MenuItem = {
 export const menu: MenuItem[] = [
   { title: 'Dashboard', icon: LayoutDashboardIcon, to: '/' },
   { title: 'Users', icon: UsersIcon, to: '/users' },
+  { title: 'Forms', icon: ClipboardListIcon, to: '/forms' },
   {
     title: 'Reports',
     icon: BarChart3Icon,

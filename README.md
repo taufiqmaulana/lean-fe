@@ -73,6 +73,7 @@ lean-fe/
 │  │  └─ _app/              # Every signed-in page lives here
 │  │     ├─ index.tsx       # /
 │  │     ├─ users.tsx       # /users (DataTable example)
+│     ├─ forms.tsx       # /forms (every input, validated with TanStack Form + zod)
 │  │     ├─ profile.tsx     # /profile
 │  │     ├─ reports/…       # /reports/sales, /reports/inventory/{stock,movement}
 │  │     └─ settings/…      # /settings/{general,security}
@@ -81,6 +82,7 @@ lean-fe/
 │     ├─ app-sidebar.tsx, app-header.tsx        # App shell
 │     ├─ nav-menu.tsx, nav-user.tsx             # Sidebar menu and header user menu
 │     ├─ page.tsx                               # <Page> layout component
+│     ├─ date-picker.tsx, multi-select.tsx      # Form pickers built on Calendar / Combobox
 │     ├─ data-table.tsx                         # <DataTable> component
 │     └─ data-table-devtools.tsx                # Devtools panel for DataTable
 ├─ biome.json               # Lint and format rules
