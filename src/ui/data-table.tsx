@@ -4,6 +4,7 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   columnFilteringFeature,
+  columnResizingFeature,
   columnSizingFeature,
   createColumnHelper,
   type RowData,
@@ -56,6 +57,7 @@ export const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
   rowSortingFeature,
   columnSizingFeature,
+  columnResizingFeature,
   columnMeta: {} as DataTableColumnMeta,
 })
 type Features = typeof dataTableFeatures
@@ -174,6 +176,9 @@ export function DataTable<T extends RowData>({
     onColumnFiltersChange: setColumnFilters,
     manualSorting: true,
     manualFiltering: true,
+    // Columns are resizable by default; opt out per column with `enableResizing: false`
+    columnResizeMode: 'onChange',
+    defaultColumn: { minSize: 60 },
   })
 
   const rows = table.getRowModel().rows
@@ -220,7 +225,8 @@ export function DataTable<T extends RowData>({
     scrollRef.current?.scrollTo({ top: 0 })
   }, [filters, sorting])
 
-  const colSpan = leafColumns.length
+  // +1 for the filler column
+  const colSpan = leafColumns.length + 1
   const isFiltered = columnFilters.length > 0
 
   return (
@@ -262,22 +268,38 @@ export function DataTable<T extends RowData>({
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id} className="hover:bg-transparent">
                   {group.headers.map((header) => (
-                    <TableHead key={header.id} style={{ width: header.getSize() }}>
+                    <TableHead
+                      key={header.id}
+                      className="relative"
+                      style={{ width: header.getSize() }}
+                    >
                       {header.isPlaceholder ? null : header.column.getCanSort() ? (
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="-ml-2.5"
+                          className="-ml-2.5 max-w-full"
                           onClick={header.column.getToggleSortingHandler()}
                         >
-                          <table.FlexRender header={header} />
+                          <span className="truncate">
+                            <table.FlexRender header={header} />
+                          </span>
                           <SortIcon direction={header.column.getIsSorted()} />
                         </Button>
                       ) : (
-                        <table.FlexRender header={header} />
+                        <div className="truncate">
+                          <table.FlexRender header={header} />
+                        </div>
+                      )}
+                      {header.column.getCanResize() && (
+                        <ResizeHandle
+                          isResizing={header.column.getIsResizing()}
+                          onStart={header.getResizeHandler()}
+                          onReset={() => header.column.resetSize()}
+                        />
                       )}
                     </TableHead>
                   ))}
+                  <FillerCell header />
                 </TableRow>
               ))}
               {hasFilterRow && (
@@ -287,6 +309,7 @@ export function DataTable<T extends RowData>({
                       <ColumnFilter column={column} />
                     </TableHead>
                   ))}
+                  <FillerCell header />
                 </TableRow>
               )}
             </TableHeader>
@@ -301,6 +324,7 @@ export function DataTable<T extends RowData>({
                         <Skeleton className="h-4 w-3/4" />
                       </TableCell>
                     ))}
+                    <FillerCell />
                   </TableRow>
                 ))
               ) : query.isError ? (
@@ -352,6 +376,7 @@ export function DataTable<T extends RowData>({
                             <table.FlexRender cell={cell} />
                           </TableCell>
                         ))}
+                        <FillerCell />
                       </TableRow>
                     )
                   })}
@@ -384,6 +409,43 @@ function SortIcon({ direction }: { direction: false | 'asc' | 'desc' }) {
   if (direction === 'asc') return <ArrowUpIcon data-icon="inline-end" />
   if (direction === 'desc') return <ArrowDownIcon data-icon="inline-end" />
   return <ArrowUpDownIcon data-icon="inline-end" className="opacity-40" />
+}
+
+/** Takes up leftover width so the sized columns keep their exact widths. */
+function FillerCell({ header }: { header?: boolean }) {
+  return header ? (
+    <TableHead aria-hidden className="p-0" />
+  ) : (
+    <TableCell aria-hidden className="p-0" />
+  )
+}
+
+function ResizeHandle({
+  isResizing,
+  onStart,
+  onReset,
+}: {
+  isResizing: boolean
+  onStart: (event: unknown) => void
+  onReset: () => void
+}) {
+  return (
+    // Pointer-only affordance: double-click restores the column's default width
+    <div
+      aria-hidden
+      onMouseDown={onStart}
+      onTouchStart={onStart}
+      onDoubleClick={onReset}
+      className="group/resize absolute inset-y-0 right-0 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none"
+    >
+      <div
+        className={cn(
+          'bg-border group-hover/resize:bg-primary my-2 w-px transition-colors',
+          isResizing && 'bg-primary',
+        )}
+      />
+    </div>
+  )
 }
 
 function StateRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
