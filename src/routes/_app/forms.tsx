@@ -1,7 +1,20 @@
 import { useForm } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
 import { differenceInYears, format } from 'date-fns'
-import { CheckCircle2Icon } from 'lucide-react'
+import {
+  AtomIcon,
+  CheckCircle2Icon,
+  CloudCogIcon,
+  CodeIcon,
+  DatabaseIcon,
+  EyeIcon,
+  FileCodeIcon,
+  PaletteIcon,
+  PencilIcon,
+  ServerIcon,
+  ShieldIcon,
+  TerminalIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { z } from 'zod'
 import { Alert, AlertDescription, AlertTitle } from '@/ui/alert'
@@ -23,20 +36,20 @@ export const Route = createFileRoute('/_app/forms')({
 })
 
 const roles: PickOption[] = [
-  { label: 'Admin', value: 'admin' },
-  { label: 'Editor', value: 'editor' },
-  { label: 'Viewer', value: 'viewer' },
+  { label: 'Admin', value: 'admin', icon: ShieldIcon },
+  { label: 'Editor', value: 'editor', icon: PencilIcon },
+  { label: 'Viewer', value: 'viewer', icon: EyeIcon },
 ]
 
 const skills: PickOption[] = [
-  { label: 'React', value: 'react' },
-  { label: 'TypeScript', value: 'typescript' },
-  { label: 'Node.js', value: 'node' },
-  { label: 'SQL', value: 'sql' },
-  { label: 'Go', value: 'go' },
-  { label: 'Python', value: 'python' },
-  { label: 'DevOps', value: 'devops' },
-  { label: 'Design', value: 'design' },
+  { label: 'React', value: 'react', icon: AtomIcon },
+  { label: 'TypeScript', value: 'typescript', icon: FileCodeIcon },
+  { label: 'Node.js', value: 'node', icon: ServerIcon },
+  { label: 'SQL', value: 'sql', icon: DatabaseIcon },
+  { label: 'Go', value: 'go', icon: CodeIcon },
+  { label: 'Python', value: 'python', icon: TerminalIcon },
+  { label: 'DevOps', value: 'devops', icon: CloudCogIcon },
+  { label: 'Design', value: 'design', icon: PaletteIcon },
 ]
 
 const plans: PickOption[] = [

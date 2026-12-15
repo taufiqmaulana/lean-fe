@@ -213,6 +213,8 @@ const form = useForm({
 </form>
 ```
 
+`FieldPick` options are `{ label, value, icon?, description? }`. `icon` takes a lucide icon (`icon: ShieldIcon`) and shows in the list, the selected value and multiselect chips; `description` shows under radio options.
+
 `src/routes/_app/forms.tsx` uses every field type.
 
 ### Add a server-driven table

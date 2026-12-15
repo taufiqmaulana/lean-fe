@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import { Fragment, useMemo } from 'react'
 import {
   Combobox,
@@ -12,7 +13,7 @@ import {
   useComboboxAnchor,
 } from '@/ui/combobox'
 
-export type MultiSelectOption = { label: string; value: string }
+export type MultiSelectOption = { label: string; value: string; icon?: LucideIcon }
 
 type MultiSelectProps = {
   options: MultiSelectOption[]
@@ -43,10 +44,11 @@ export function MultiSelect({
   className,
 }: MultiSelectProps) {
   const anchor = useComboboxAnchor()
-  const labels = useMemo(() => new Map(options.map((o) => [o.value, o.label])), [options])
+  const byValue = useMemo(() => new Map(options.map((o) => [o.value, o])), [options])
   // Items are plain values so the form state stays a string[]; labels are looked up
   const items = useMemo(() => options.map((o) => o.value), [options])
-  const toLabel = (item: string) => labels.get(item) ?? item
+  const toLabel = (item: string) => byValue.get(item)?.label ?? item
+  const iconOf = (item: string) => byValue.get(item)?.icon
 
   return (
     <Combobox
@@ -64,7 +66,10 @@ export function MultiSelect({
           {(selected: string[]) => (
             <Fragment>
               {selected.map((item) => (
-                <ComboboxChip key={item}>{toLabel(item)}</ComboboxChip>
+                <ComboboxChip key={item}>
+                  <OptionIcon icon={iconOf(item)} className="size-3" />
+                  {toLabel(item)}
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput
                 id={id}
@@ -81,6 +86,7 @@ export function MultiSelect({
         <ComboboxList>
           {(item: string) => (
             <ComboboxItem key={item} value={item}>
+              <OptionIcon icon={iconOf(item)} />
               {toLabel(item)}
             </ComboboxItem>
           )}
@@ -88,4 +94,8 @@ export function MultiSelect({
       </ComboboxContent>
     </Combobox>
   )
+}
+
+function OptionIcon({ icon: Icon, className }: { icon?: LucideIcon; className?: string }) {
+  return Icon ? <Icon className={className} /> : null
 }

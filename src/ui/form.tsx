@@ -6,6 +6,7 @@ import {
   useField,
   useStore,
 } from '@tanstack/react-form'
+import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { Button } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
@@ -217,7 +218,7 @@ export function FieldDate<TData>({
 // FieldPick: select, multiselect, radio
 // ---------------------------------------------------------------------------
 
-export type PickOption = { label: string; value: string; description?: string }
+export type PickOption = { label: string; value: string; description?: string; icon?: LucideIcon }
 
 type FieldPickProps<TData> = FieldProps<TData, string | string[] | null> & {
   options: PickOption[]
@@ -298,12 +299,24 @@ export function FieldPick<TData>({
           onOpenChange={(open) => !open && field.handleBlur()}
         >
           <SelectTrigger id={id} aria-invalid={isInvalid} className="w-full">
-            <SelectValue />
+            <SelectValue>
+              {(selected: string | null) => {
+                const option = options.find((o) => o.value === selected)
+                if (!option) return placeholder ?? 'Select…'
+                return (
+                  <>
+                    {option.icon && <option.icon />}
+                    {option.label}
+                  </>
+                )
+              }}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
+                  {option.icon && <option.icon />}
                   {option.label}
                 </SelectItem>
               ))}
