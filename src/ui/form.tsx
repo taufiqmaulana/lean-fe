@@ -1,4 +1,11 @@
-import { createFormHook, createFormHookContexts } from '@tanstack/react-form'
+import {
+  type AnyFieldApi,
+  type AnyFormApi,
+  type DeepKeysOfType,
+  type ReactFormExtendedApi,
+  useField,
+  useStore,
+} from '@tanstack/react-form'
 import type { ComponentProps, ReactNode } from 'react'
 import { Button } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
@@ -28,29 +35,48 @@ import { Switch } from '@/ui/switch'
 import { Textarea } from '@/ui/textarea'
 
 // ---------------------------------------------------------------------------
-// Form hook: `const form = useAppForm({...})`, then
-// <form.AppField name="email">{(f) => <f.FieldText label="Email" />}</form.AppField>
-// Each field component reads its value, handlers and errors from context.
+// One line per field: <FieldText form={form} name="email" label="Email" />
+// `name` only accepts fields whose value fits the component (e.g. FieldDate → Date).
 // ---------------------------------------------------------------------------
 
-const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts()
+// biome-ignore lint/suspicious/noExplicitAny: fields don't depend on the form's validator types
+type Any = any
+type AnyForm<TData> = ReactFormExtendedApi<
+  TData,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any,
+  Any
+>
 
-type BaseProps = {
+type FieldProps<TData, TValue> = {
+  form: AnyForm<TData>
+  name: DeepKeysOfType<TData, TValue>
   label: ReactNode
   description?: ReactNode
   disabled?: boolean
 }
 
-/** Shared field state: errors only show once the field is touched (submit touches all). */
-function useFieldState<T>() {
-  const field = useFieldContext<T>()
+type Errors = Array<{ message?: string } | undefined>
+
+/** Errors only show once the field is touched; submitting touches every field. */
+function useFormField<TValue>(form: AnyFormApi, name: string) {
+  // `name` is already checked by FieldProps, so the generic plumbing is skipped here
+  const field = useField({ form, name } as Parameters<typeof useField>[0]) as AnyFieldApi
   const { isTouched, isValid, errors } = field.state.meta
-  const isInvalid = isTouched && !isValid
   return {
     field,
-    id: field.name,
-    isInvalid,
-    errors: errors as Array<{ message?: string } | undefined>,
+    value: field.state.value as TValue,
+    id: name,
+    isInvalid: isTouched && !isValid,
+    errors: errors as Errors,
   }
 }
 
@@ -61,7 +87,7 @@ function Feedback({
 }: {
   description?: ReactNode
   isInvalid: boolean
-  errors: Array<{ message?: string } | undefined>
+  errors: Errors
 }) {
   return (
     <>
@@ -75,7 +101,8 @@ function Feedback({
 // FieldText: text, email, password, number, textarea
 // ---------------------------------------------------------------------------
 
-type FieldTextProps = BaseProps & {
+type FieldTextProps<TData> = FieldProps<TData, string | number | undefined> & {
+  /** `number` holds `number | undefined`; every other type holds `string`. */
   type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'textarea'
   placeholder?: string
   autoComplete?: string
@@ -86,20 +113,29 @@ type FieldTextProps = BaseProps & {
   step?: number
 }
 
-function FieldText({
+export function FieldText<TData>({
+  form,
+  name,
   label,
   description,
   disabled,
   type = 'text',
   rows = 3,
-  ...props
-}: FieldTextProps) {
-  const { field, id, isInvalid, errors } = useFieldState<string | number | undefined>()
+  placeholder,
+  autoComplete,
+  min,
+  max,
+  step,
+}: FieldTextProps<TData>) {
+  const { field, value, id, isInvalid, errors } = useFormField<string | number | undefined>(
+    form,
+    name,
+  )
   const common = {
     id,
-    name: field.name,
+    name,
     disabled,
-    placeholder: props.placeholder,
+    placeholder,
     onBlur: field.handleBlur,
     'aria-invalid': isInvalid,
   }
@@ -111,18 +147,18 @@ function FieldText({
         <Textarea
           {...common}
           rows={rows}
-          value={String(field.state.value ?? '')}
+          value={String(value ?? '')}
           onChange={(e) => field.handleChange(e.target.value)}
         />
       ) : (
         <Input
           {...common}
           type={type}
-          autoComplete={props.autoComplete}
-          min={props.min}
-          max={props.max}
-          step={props.step}
-          value={field.state.value ?? ''}
+          autoComplete={autoComplete}
+          min={min}
+          max={max}
+          step={step}
+          value={value ?? ''}
           onChange={(e) =>
             field.handleChange(
               // Number fields hold `number | undefined`, never a string
@@ -144,23 +180,30 @@ function FieldText({
 // FieldDate
 // ---------------------------------------------------------------------------
 
-type FieldDateProps = BaseProps & {
+type FieldDateProps<TData> = FieldProps<TData, Date | undefined> & {
   placeholder?: string
   dateFormat?: string
   disabledDays?: ComponentProps<typeof DatePicker>['disabledDays']
 }
 
-function FieldDate({ label, description, disabled, ...props }: FieldDateProps) {
-  const { field, id, isInvalid, errors } = useFieldState<Date | undefined>()
+export function FieldDate<TData>({
+  form,
+  name,
+  label,
+  description,
+  disabled,
+  ...props
+}: FieldDateProps<TData>) {
+  const { field, value, id, isInvalid, errors } = useFormField<Date | undefined>(form, name)
   return (
     <Field data-invalid={isInvalid} data-disabled={disabled}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <DatePicker
         {...props}
         id={id}
-        name={field.name}
+        name={name}
         disabled={disabled}
-        value={field.state.value}
+        value={value}
         onChange={field.handleChange}
         onBlur={field.handleBlur}
         aria-invalid={isInvalid}
@@ -176,22 +219,24 @@ function FieldDate({ label, description, disabled, ...props }: FieldDateProps) {
 
 export type PickOption = { label: string; value: string; description?: string }
 
-type FieldPickProps = BaseProps & {
+type FieldPickProps<TData> = FieldProps<TData, string | string[] | null> & {
   options: PickOption[]
   /** `select` and `radio` hold `string | null`; `multiselect` holds `string[]`. */
   type?: 'select' | 'multiselect' | 'radio'
   placeholder?: string
 }
 
-function FieldPick({
+export function FieldPick<TData>({
+  form,
+  name,
   label,
   description,
   disabled,
   options,
   type = 'select',
   placeholder,
-}: FieldPickProps) {
-  const { field, id, isInvalid, errors } = useFieldState<string | string[] | null>()
+}: FieldPickProps<TData>) {
+  const { field, value, id, isInvalid, errors } = useFormField<string | string[] | null>(form, name)
 
   if (type === 'radio') {
     return (
@@ -199,11 +244,11 @@ function FieldPick({
         <FieldLegend variant="label">{label}</FieldLegend>
         {description && <FieldDescription>{description}</FieldDescription>}
         <RadioGroup
-          name={field.name}
+          name={name}
           disabled={disabled}
-          value={field.state.value}
+          value={value}
           onValueChange={(v) => {
-            field.handleChange(v as string)
+            field.handleChange(v)
             field.handleBlur()
           }}
           aria-invalid={isInvalid}
@@ -233,10 +278,10 @@ function FieldPick({
       {type === 'multiselect' ? (
         <MultiSelect
           id={id}
-          name={field.name}
+          name={name}
           disabled={disabled}
           options={options}
-          value={(field.state.value as string[] | null) ?? []}
+          value={Array.isArray(value) ? value : []}
           onChange={field.handleChange}
           onBlur={field.handleBlur}
           placeholder={placeholder}
@@ -246,9 +291,9 @@ function FieldPick({
         <Select
           // The null item gives the trigger its placeholder label
           items={[{ label: placeholder ?? 'Select…', value: null }, ...options]}
-          name={field.name}
+          name={name}
           disabled={disabled}
-          value={field.state.value as string | null}
+          value={value as string | null}
           onValueChange={(v) => field.handleChange(v)}
           onOpenChange={(open) => !open && field.handleBlur()}
         >
@@ -275,17 +320,24 @@ function FieldPick({
 // FieldCheck: checkbox, switch
 // ---------------------------------------------------------------------------
 
-type FieldCheckProps = BaseProps & {
+type FieldCheckProps<TData> = FieldProps<TData, boolean> & {
   type?: 'checkbox' | 'switch'
 }
 
-function FieldCheck({ label, description, disabled, type = 'checkbox' }: FieldCheckProps) {
-  const { field, id, isInvalid, errors } = useFieldState<boolean>()
+export function FieldCheck<TData>({
+  form,
+  name,
+  label,
+  description,
+  disabled,
+  type = 'checkbox',
+}: FieldCheckProps<TData>) {
+  const { field, value, id, isInvalid, errors } = useFormField<boolean>(form, name)
   const control = {
     id,
-    name: field.name,
+    name,
     disabled,
-    checked: field.state.value,
+    checked: value,
     onCheckedChange: (checked: boolean) => {
       field.handleChange(checked)
       // Toggling is the whole interaction, so count it as touched right away
@@ -318,26 +370,19 @@ function FieldCheck({ label, description, disabled, type = 'checkbox' }: FieldCh
 }
 
 // ---------------------------------------------------------------------------
-// Form-level components: <form.AppForm><form.SubmitButton>Save</form.SubmitButton></form.AppForm>
+// SubmitButton: disabled with a spinner while the form submits
 // ---------------------------------------------------------------------------
 
-function SubmitButton({ children, ...props }: ComponentProps<typeof Button>) {
-  const form = useFormContext()
+export function SubmitButton<TData>({
+  form,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Button>, 'form'> & { form: AnyForm<TData> }) {
+  const isSubmitting = useStore(form.store, (s) => s.isSubmitting)
   return (
-    <form.Subscribe selector={(s) => s.isSubmitting}>
-      {(isSubmitting) => (
-        <Button type="submit" disabled={isSubmitting} {...props}>
-          {isSubmitting && <Spinner data-icon="inline-start" />}
-          {children}
-        </Button>
-      )}
-    </form.Subscribe>
+    <Button type="submit" disabled={isSubmitting} {...props}>
+      {isSubmitting && <Spinner data-icon="inline-start" />}
+      {children}
+    </Button>
   )
 }
-
-export const { useAppForm, withForm } = createFormHook({
-  fieldContext,
-  formContext,
-  fieldComponents: { FieldText, FieldDate, FieldPick, FieldCheck },
-  formComponents: { SubmitButton },
-})

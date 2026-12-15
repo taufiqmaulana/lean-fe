@@ -82,7 +82,7 @@ lean-fe/
 │     ├─ app-sidebar.tsx, app-header.tsx        # App shell
 │     ├─ nav-menu.tsx, nav-user.tsx             # Sidebar menu and header user menu
 │     ├─ page.tsx                               # <Page> layout component
-│     ├─ form.tsx                               # useAppForm + FieldText/Date/Pick/Check
+│     ├─ form.tsx                               # FieldText/Date/Pick/Check, SubmitButton
 │     ├─ date-picker.tsx, multi-select.tsx      # Form pickers built on Calendar / Combobox
 │     ├─ data-table.tsx                         # <DataTable> component
 │     └─ data-table-devtools.tsx                # Devtools panel for DataTable
@@ -188,7 +188,7 @@ Explain *why*, not *what*: constraints, workarounds and non-obvious decisions. C
 
 ### Build a form
 
-Create the form with `useAppForm` from `@/ui/form` and a zod schema. Render each field with `form.AppField` and one of four components. Each one shows its label, description and errors, and wires up the value and handlers itself. Errors appear once a field is touched; submitting touches every field.
+Create the form with TanStack Form's `useForm` and a zod schema, then add one line per field with the components from `@/ui/form`. Each shows its label, description and errors, and wires up the value and handlers itself. `name` only accepts fields whose value fits the component, so `<FieldDate name="email">` is a type error. Errors appear once a field is touched; submitting touches every field.
 
 | Component | `type` | Value |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ Create the form with `useAppForm` from `@/ui/form` and a zod schema. Render each
 | `FieldCheck` | `checkbox` (default), `switch` | `boolean` |
 
 ```tsx
-const form = useAppForm({
+const form = useForm({
   defaultValues: { email: '', role: null as string | null },
   validators: { onChange: schema, onSubmit: schema },
   onSubmit: async ({ value }) => save(value),
@@ -206,14 +206,10 @@ const form = useAppForm({
 
 <form onSubmit={(e) => { e.preventDefault(); form.handleSubmit() }}>
   <FieldGroup>
-    <form.AppField name="email">{(f) => <f.FieldText label="Email" type="email" />}</form.AppField>
-    <form.AppField name="role">
-      {(f) => <f.FieldPick label="Role" options={roles} placeholder="Select a role" />}
-    </form.AppField>
+    <FieldText form={form} name="email" label="Email" type="email" />
+    <FieldPick form={form} name="role" label="Role" options={roles} placeholder="Select a role" />
   </FieldGroup>
-  <form.AppForm>
-    <form.SubmitButton>Save</form.SubmitButton>
-  </form.AppForm>
+  <SubmitButton form={form}>Save</SubmitButton>
 </form>
 ```
 

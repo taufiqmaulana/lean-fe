@@ -1,3 +1,4 @@
+import { useForm } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
 import { differenceInYears, format } from 'date-fns'
 import { CheckCircle2Icon } from 'lucide-react'
@@ -7,7 +8,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/ui/alert'
 import { Button } from '@/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/ui/card'
 import { FieldGroup, FieldSeparator } from '@/ui/field'
-import { type PickOption, useAppForm } from '@/ui/form'
+import {
+  FieldCheck,
+  FieldDate,
+  FieldPick,
+  FieldText,
+  type PickOption,
+  SubmitButton,
+} from '@/ui/form'
 import { Page } from '@/ui/page'
 
 export const Route = createFileRoute('/_app/forms')({
@@ -98,7 +106,7 @@ const formatDate = (date: Date | undefined) => date && format(date, 'yyyy-MM-dd'
 function FormsPage() {
   const [submitted, setSubmitted] = useState<FormValues | null>(null)
 
-  const form = useAppForm({
+  const form = useForm({
     defaultValues,
     // Validate on every change; fields only show errors once touched
     validators: { onChange: schema, onSubmit: schema },
@@ -125,90 +133,73 @@ function FormsPage() {
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <form.AppField name="name">
-                {(f) => <f.FieldText label="Name" autoComplete="name" />}
-              </form.AppField>
-
-              <form.AppField name="email">
-                {(f) => <f.FieldText label="Email" type="email" autoComplete="email" />}
-              </form.AppField>
-
-              <form.AppField name="experience">
-                {(f) => <f.FieldText label="Years of experience" type="number" min={0} max={60} />}
-              </form.AppField>
-
-              <form.AppField name="role">
-                {(f) => <f.FieldPick label="Role" options={roles} placeholder="Select a role" />}
-              </form.AppField>
-
-              <form.AppField name="birthDate">
-                {(f) => (
-                  <f.FieldDate
-                    label="Date of birth"
-                    description="You must be 18 or older."
-                    disabledDays={{ after: new Date() }}
-                  />
-                )}
-              </form.AppField>
-
+              <FieldText form={form} name="name" label="Name" autoComplete="name" />
+              <FieldText form={form} name="email" label="Email" type="email" autoComplete="email" />
+              <FieldText
+                form={form}
+                name="experience"
+                label="Years of experience"
+                type="number"
+                min={0}
+                max={60}
+              />
+              <FieldPick
+                form={form}
+                name="role"
+                label="Role"
+                options={roles}
+                placeholder="Select a role"
+              />
+              <FieldDate
+                form={form}
+                name="birthDate"
+                label="Date of birth"
+                description="You must be 18 or older."
+                disabledDays={{ after: new Date() }}
+              />
               <div className="grid gap-4 sm:grid-cols-2">
-                <form.AppField name="startDate">
-                  {(f) => <f.FieldDate label="Start date" />}
-                </form.AppField>
-                <form.AppField name="endDate">
-                  {(f) => <f.FieldDate label="End date (optional)" />}
-                </form.AppField>
+                <FieldDate form={form} name="startDate" label="Start date" />
+                <FieldDate form={form} name="endDate" label="End date (optional)" />
               </div>
-
-              <form.AppField name="skills">
-                {(f) => (
-                  <f.FieldPick
-                    label="Skills"
-                    type="multiselect"
-                    options={skills}
-                    placeholder="Search skills…"
-                    description="Pick 1 to 3."
-                  />
-                )}
-              </form.AppField>
-
-              <form.AppField name="bio">
-                {(f) => (
-                  <f.FieldText
-                    label="Bio (optional)"
-                    type="textarea"
-                    description={`${f.state.value.length}/${BIO_MAX} characters`}
-                  />
-                )}
-              </form.AppField>
+              <FieldPick
+                form={form}
+                name="skills"
+                label="Skills"
+                type="multiselect"
+                options={skills}
+                placeholder="Search skills…"
+                description="Pick 1 to 3."
+              />
+              <FieldText
+                form={form}
+                name="bio"
+                label="Bio (optional)"
+                type="textarea"
+                description={
+                  <form.Subscribe selector={(s) => s.values.bio.length}>
+                    {(length) => `${length}/${BIO_MAX} characters`}
+                  </form.Subscribe>
+                }
+              />
 
               <FieldSeparator />
 
-              <form.AppField name="plan">
-                {(f) => <f.FieldPick label="Plan" type="radio" options={plans} />}
-              </form.AppField>
+              <FieldPick form={form} name="plan" label="Plan" type="radio" options={plans} />
 
               <FieldSeparator />
 
-              <form.AppField name="notifications">
-                {(f) => (
-                  <f.FieldCheck
-                    label="Email notifications"
-                    description="Product updates and security alerts."
-                    type="switch"
-                  />
-                )}
-              </form.AppField>
-
-              <form.AppField name="terms">
-                {(f) => <f.FieldCheck label="Accept the terms and conditions" />}
-              </form.AppField>
+              <FieldCheck
+                form={form}
+                name="notifications"
+                label="Email notifications"
+                description="Product updates and security alerts."
+                type="switch"
+              />
+              <FieldCheck form={form} name="terms" label="Accept the terms and conditions" />
             </FieldGroup>
           </CardContent>
           <CardFooter className="gap-2">
-            <form.AppForm>
-              <form.SubmitButton>Create account</form.SubmitButton>
-            </form.AppForm>
+            <SubmitButton form={form}>Create account</SubmitButton>
             <Button
               type="button"
               variant="outline"
