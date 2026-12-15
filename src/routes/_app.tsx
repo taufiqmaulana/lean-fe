@@ -8,8 +8,12 @@ import { SidebarInset, SidebarProvider } from '@/ui/sidebar'
 export const Route = createFileRoute('/_app')({
   beforeLoad: ({ context, location }) => {
     if (!context.auth.isAuthenticated()) {
-      // Remember where the user was going so login can send them back
-      throw redirect({ to: '/login', search: { redirect: location.href } })
+      // Remember where the user was going so login can send them back, and
+      // whether the server ended the session so login can say why
+      throw redirect({
+        to: '/login',
+        search: { redirect: location.href, expired: context.auth.expired || undefined },
+      })
     }
   },
   component: AppLayout,

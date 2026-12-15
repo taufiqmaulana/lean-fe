@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
-import { CircleAlertIcon } from 'lucide-react'
+import { CircleAlertIcon, ClockIcon } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { app } from '@/lib/app'
 import { auth, safeRedirect } from '@/lib/auth'
@@ -12,11 +12,12 @@ import { Input } from '@/ui/input'
 import { Spinner } from '@/ui/spinner'
 import { ThemeToggle } from '@/ui/theme-toggle'
 
-type LoginSearch = { redirect?: string }
+type LoginSearch = { redirect?: string; expired?: boolean }
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+    expired: search.expired === true || undefined,
   }),
   // Already signed in: skip the form
   beforeLoad: ({ context, search }) => {
@@ -87,6 +88,13 @@ function Login() {
 
           <form onSubmit={onSubmit}>
             <FieldGroup>
+              {search.expired && !login.isError && (
+                <Alert>
+                  <ClockIcon />
+                  <AlertTitle>Session expired</AlertTitle>
+                  <AlertDescription>Please sign in again to continue.</AlertDescription>
+                </Alert>
+              )}
               {login.isError && (
                 <Alert variant="destructive">
                   <CircleAlertIcon />

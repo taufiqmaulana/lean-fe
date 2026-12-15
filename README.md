@@ -11,6 +11,7 @@ A lean, opinionated frontend base for admin-style apps: a collapsible multilevel
 | Styling | Tailwind CSS v4 (CSS-first, no config file) |
 | Components | shadcn/ui (Base UI primitives, Nova preset), lucide icons |
 | Routing | TanStack Router (file-based, type-safe) |
+| HTTP | axios |
 | Server state | TanStack Query |
 | Tables | TanStack Table v9 + TanStack Virtual |
 | Devtools | TanStack Devtools (Router, Query and a custom Data Tables panel) |
@@ -58,7 +59,7 @@ lean-fe/
 │  │  ├─ main.tsx           # App bootstrap: providers, devtools mount
 │  │  ├─ router.ts          # Router instance and context (queryClient, auth)
 │  │  ├─ query.ts           # QueryClient defaults
-│  │  ├─ api.ts             # fetch wrapper: base URL, bearer token, 401 handling
+│  │  ├─ api.ts             # axios client: base URL, bearer token, session timeout
 │  │  ├─ auth.ts            # Session store, useAuth(), safeRedirect()
 │  │  ├─ theme.tsx          # ThemeProvider and useTheme() (light/dark/system)
 │  │  ├─ app.ts             # App title/icon and the sidebar menu definition
@@ -238,7 +239,7 @@ const columns = col.columns([
   columns={columns}
   queryKey={['orders']}
   fetchPage={({ cursor, pageSize, filters, sorting, signal }) =>
-    api(`/orders?${new URLSearchParams({ … })}`, { signal })
+    api.get('/orders', { params: { … }, signal }).then((res) => res.data)
   }
   getRowId={(order) => order.id}
   toolbar={({ filters, total }) => <Button size="sm">Export {total}</Button>}
@@ -259,7 +260,7 @@ Components land in `src/ui`. Run `pnpm check` afterwards to apply the project's 
 ### Connect a real backend
 
 - **Login:** in `src/lib/auth.ts`, replace `mockLogin` in `auth.login` with a call to your endpoint that returns `{ token, user }`.
-- **Data:** call `api()` from `src/lib/api.ts`. It adds `Authorization: Bearer <token>` and ends the session on a 401.
+- **Data:** use the axios instance `api` from `src/lib/api.ts`, e.g. `(await api.get<User[]>('/users')).data`. It adds `Authorization: Bearer <token>` and turns server error bodies (`{ message }`) into `Error`s. When an authenticated request gets a 401, it ends the session and the user lands on `/login` with a "Session expired" notice, then returns to the same page after signing in.
 - **Set `VITE_API_URL`** for each environment.
 - **Delete `src/lib/demo.ts`** once nothing imports it.
 
