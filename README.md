@@ -82,6 +82,7 @@ lean-fe/
 │     ├─ app-sidebar.tsx, app-header.tsx        # App shell
 │     ├─ nav-menu.tsx, nav-user.tsx             # Sidebar menu and header user menu
 │     ├─ page.tsx                               # <Page> layout component
+│     ├─ modal.tsx                              # <Modal> dialog: title, description, size, footer
 │     ├─ form.tsx                               # FieldText/Date/Pick/Check, SubmitButton
 │     ├─ date-picker.tsx, multi-select.tsx      # Form pickers built on Calendar / Combobox
 │     ├─ data-table.tsx                         # <DataTable> component
