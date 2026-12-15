@@ -23,9 +23,13 @@ function AppLayout() {
       defaultOpen={!document.cookie.includes('sidebar_state=false')}
     >
       <AppSidebar />
-      <SidebarInset className="min-h-0 overflow-hidden">
+      {/* overflow-clip, not overflow-hidden: a hidden element can still be scrolled
+          programmatically (e.g. on focus), which would push the header off screen */}
+      <SidebarInset className="min-h-0 overflow-clip">
         <AppHeader />
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 md:p-6">
+        {/* relative: makes this the containing block for absolutely positioned
+            descendants (Base UI's hidden native inputs), so they scroll with the content */}
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto p-4 md:p-6">
           <Outlet />
         </div>
       </SidebarInset>
