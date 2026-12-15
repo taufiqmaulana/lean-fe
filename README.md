@@ -143,6 +143,7 @@ Follow the shadcn/ui rules:
 - **Use `size-*`** when width equals height, and `truncate` for single-line overflow.
 - **Use `cn()`** for conditional classes, not string templates.
 - **Mark icons inside buttons** with `data-icon="inline-start"` or `"inline-end"`, and don't size them yourself.
+- **`Page` is centered at `max-w-7xl` by default.** Pass `fluid` for full-width content such as large tables.
 - **Use existing components** before writing custom markup: `Empty` for empty states, `Alert` for messages, `Skeleton` for loading, `Badge` for labels, `Separator` for dividers.
 - **Build forms with `FieldGroup` and `Field`.** Mark errors with `data-invalid` on the `Field` and `aria-invalid` on the input.
 - **Base UI composition:** to render a component as another element, use the `render` prop (`render={<Link to="/" />}`), not `asChild`.
