@@ -1,4 +1,3 @@
-import { useForm } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
 import { differenceInYears, format } from 'date-fns'
 import { CheckCircle2Icon } from 'lucide-react'
@@ -7,47 +6,21 @@ import { z } from 'zod'
 import { Alert, AlertDescription, AlertTitle } from '@/ui/alert'
 import { Button } from '@/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/ui/card'
-import { Checkbox } from '@/ui/checkbox'
-import { DatePicker } from '@/ui/date-picker'
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-} from '@/ui/field'
-import { Input } from '@/ui/input'
-import { MultiSelect } from '@/ui/multi-select'
+import { FieldGroup, FieldSeparator } from '@/ui/field'
+import { type PickOption, useAppForm } from '@/ui/form'
 import { Page } from '@/ui/page'
-import { RadioGroup, RadioGroupItem } from '@/ui/radio-group'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/ui/select'
-import { Spinner } from '@/ui/spinner'
-import { Switch } from '@/ui/switch'
-import { Textarea } from '@/ui/textarea'
 
 export const Route = createFileRoute('/_app/forms')({
   component: FormsPage,
 })
 
-const roles = [
-  { label: 'Select a role', value: null },
+const roles: PickOption[] = [
   { label: 'Admin', value: 'admin' },
   { label: 'Editor', value: 'editor' },
   { label: 'Viewer', value: 'viewer' },
 ]
 
-const skills = [
+const skills: PickOption[] = [
   { label: 'React', value: 'react' },
   { label: 'TypeScript', value: 'typescript' },
   { label: 'Node.js', value: 'node' },
@@ -58,11 +31,11 @@ const skills = [
   { label: 'Design', value: 'design' },
 ]
 
-const plans = [
+const plans: PickOption[] = [
   { value: 'free', label: 'Free', description: 'Up to 3 projects.' },
   { value: 'pro', label: 'Pro', description: 'Unlimited projects and priority support.' },
   { value: 'team', label: 'Team', description: 'Everything in Pro, plus shared workspaces.' },
-] as const
+]
 
 const BIO_MAX = 200
 
@@ -70,6 +43,13 @@ const schema = z
   .object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters.'),
     email: z.email('Enter a valid email address.'),
+    experience: z
+      .number()
+      .optional()
+      .refine((n) => n !== undefined, 'Enter your years of experience.')
+      .refine((n) => n === undefined || (Number.isInteger(n) && n >= 0 && n <= 60), {
+        message: 'Enter a whole number from 0 to 60.',
+      }),
     role: z
       .string()
       .nullable()
@@ -86,7 +66,7 @@ const schema = z
     endDate: z.date().optional(),
     skills: z.array(z.string()).min(1, 'Pick at least one skill.').max(3, 'Pick up to 3 skills.'),
     bio: z.string().max(BIO_MAX, `Keep it under ${BIO_MAX} characters.`),
-    plan: z.enum(['free', 'pro', 'team']),
+    plan: z.string().nullable(),
     notifications: z.boolean(),
     terms: z.boolean().refine((v) => v, 'You must accept the terms.'),
   })
@@ -101,6 +81,7 @@ type FormValues = z.input<typeof schema>
 const defaultValues: FormValues = {
   name: '',
   email: '',
+  experience: undefined,
   role: null,
   birthDate: undefined,
   startDate: undefined,
@@ -117,10 +98,9 @@ const formatDate = (date: Date | undefined) => date && format(date, 'yyyy-MM-dd'
 function FormsPage() {
   const [submitted, setSubmitted] = useState<FormValues | null>(null)
 
-  const form = useForm({
+  const form = useAppForm({
     defaultValues,
-    // Validate on every change, but only show an error once the field is touched
-    // (submitting touches every field)
+    // Validate on every change; fields only show errors once touched
     validators: { onChange: schema, onSubmit: schema },
     onSubmit: async ({ value }) => {
       // Stand-in for an API call
@@ -132,7 +112,6 @@ function FormsPage() {
   return (
     <Page title="Forms" description="Every input type, validated with TanStack Form and zod.">
       <form
-        id="demo-form"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -142,289 +121,104 @@ function FormsPage() {
         <Card className="max-w-2xl">
           <CardHeader>
             <CardTitle>Create account</CardTitle>
-            <CardDescription>Fields marked invalid show their error once touched.</CardDescription>
+            <CardDescription>Fields show their error once touched.</CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <form.Field name="name">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Name</FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        aria-invalid={isInvalid}
-                        autoComplete="name"
-                      />
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="name">
+                {(f) => <f.FieldText label="Name" autoComplete="name" />}
+              </form.AppField>
 
-              <form.Field name="email">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        type="email"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        aria-invalid={isInvalid}
-                        autoComplete="email"
-                      />
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="email">
+                {(f) => <f.FieldText label="Email" type="email" autoComplete="email" />}
+              </form.AppField>
 
-              <form.Field name="role">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Role</FieldLabel>
-                      <Select
-                        items={roles}
-                        name={field.name}
-                        value={field.state.value}
-                        onValueChange={(v) => field.handleChange(v)}
-                        onOpenChange={(open) => !open && field.handleBlur()}
-                      >
-                        <SelectTrigger id={field.name} aria-invalid={isInvalid}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {roles.map((role) => (
-                              <SelectItem key={role.label} value={role.value}>
-                                {role.label}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="experience">
+                {(f) => <f.FieldText label="Years of experience" type="number" min={0} max={60} />}
+              </form.AppField>
 
-              <form.Field name="birthDate">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Date of birth</FieldLabel>
-                      <DatePicker
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onChange={field.handleChange}
-                        onBlur={field.handleBlur}
-                        disabledDays={{ after: new Date() }}
-                        aria-invalid={isInvalid}
-                      />
-                      <FieldDescription>You must be 18 or older.</FieldDescription>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="role">
+                {(f) => <f.FieldPick label="Role" options={roles} placeholder="Select a role" />}
+              </form.AppField>
+
+              <form.AppField name="birthDate">
+                {(f) => (
+                  <f.FieldDate
+                    label="Date of birth"
+                    description="You must be 18 or older."
+                    disabledDays={{ after: new Date() }}
+                  />
+                )}
+              </form.AppField>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <form.Field name="startDate">
-                  {(field) => {
-                    const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                    return (
-                      <Field data-invalid={isInvalid}>
-                        <FieldLabel htmlFor={field.name}>Start date</FieldLabel>
-                        <DatePicker
-                          id={field.name}
-                          name={field.name}
-                          value={field.state.value}
-                          onChange={field.handleChange}
-                          onBlur={field.handleBlur}
-                          aria-invalid={isInvalid}
-                        />
-                        {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                      </Field>
-                    )
-                  }}
-                </form.Field>
-
-                <form.Field name="endDate">
-                  {(field) => {
-                    const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                    return (
-                      <Field data-invalid={isInvalid}>
-                        <FieldLabel htmlFor={field.name}>End date (optional)</FieldLabel>
-                        <DatePicker
-                          id={field.name}
-                          name={field.name}
-                          value={field.state.value}
-                          onChange={field.handleChange}
-                          onBlur={field.handleBlur}
-                          aria-invalid={isInvalid}
-                        />
-                        {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                      </Field>
-                    )
-                  }}
-                </form.Field>
+                <form.AppField name="startDate">
+                  {(f) => <f.FieldDate label="Start date" />}
+                </form.AppField>
+                <form.AppField name="endDate">
+                  {(f) => <f.FieldDate label="End date (optional)" />}
+                </form.AppField>
               </div>
 
-              <form.Field name="skills">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Skills</FieldLabel>
-                      <MultiSelect
-                        id={field.name}
-                        name={field.name}
-                        options={skills}
-                        value={field.state.value}
-                        onChange={field.handleChange}
-                        onBlur={field.handleBlur}
-                        placeholder="Search skills…"
-                        aria-invalid={isInvalid}
-                      />
-                      <FieldDescription>Pick 1 to 3.</FieldDescription>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="skills">
+                {(f) => (
+                  <f.FieldPick
+                    label="Skills"
+                    type="multiselect"
+                    options={skills}
+                    placeholder="Search skills…"
+                    description="Pick 1 to 3."
+                  />
+                )}
+              </form.AppField>
 
-              <form.Field name="bio">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Bio (optional)</FieldLabel>
-                      <Textarea
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        aria-invalid={isInvalid}
-                        rows={3}
-                      />
-                      <FieldDescription>
-                        {field.state.value.length}/{BIO_MAX} characters
-                      </FieldDescription>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="bio">
+                {(f) => (
+                  <f.FieldText
+                    label="Bio (optional)"
+                    type="textarea"
+                    description={`${f.state.value.length}/${BIO_MAX} characters`}
+                  />
+                )}
+              </form.AppField>
 
               <FieldSeparator />
 
-              <form.Field name="plan">
-                {(field) => (
-                  <FieldSet>
-                    <FieldLegend variant="label">Plan</FieldLegend>
-                    <RadioGroup
-                      name={field.name}
-                      value={field.state.value}
-                      onValueChange={(v) => field.handleChange(v as FormValues['plan'])}
-                    >
-                      {plans.map((plan) => (
-                        <Field key={plan.value} orientation="horizontal">
-                          <RadioGroupItem id={`plan-${plan.value}`} value={plan.value} />
-                          <FieldContent>
-                            <FieldLabel htmlFor={`plan-${plan.value}`}>{plan.label}</FieldLabel>
-                            <FieldDescription>{plan.description}</FieldDescription>
-                          </FieldContent>
-                        </Field>
-                      ))}
-                    </RadioGroup>
-                  </FieldSet>
-                )}
-              </form.Field>
+              <form.AppField name="plan">
+                {(f) => <f.FieldPick label="Plan" type="radio" options={plans} />}
+              </form.AppField>
 
               <FieldSeparator />
 
-              <form.Field name="notifications">
-                {(field) => (
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldLabel htmlFor={field.name}>Email notifications</FieldLabel>
-                      <FieldDescription>Product updates and security alerts.</FieldDescription>
-                    </FieldContent>
-                    <Switch
-                      id={field.name}
-                      name={field.name}
-                      checked={field.state.value}
-                      onCheckedChange={field.handleChange}
-                    />
-                  </Field>
+              <form.AppField name="notifications">
+                {(f) => (
+                  <f.FieldCheck
+                    label="Email notifications"
+                    description="Product updates and security alerts."
+                    type="switch"
+                  />
                 )}
-              </form.Field>
+              </form.AppField>
 
-              <form.Field name="terms">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field orientation="horizontal" data-invalid={isInvalid}>
-                      <Checkbox
-                        id={field.name}
-                        name={field.name}
-                        checked={field.state.value}
-                        onCheckedChange={(checked) => {
-                          field.handleChange(checked)
-                          field.handleBlur()
-                        }}
-                        aria-invalid={isInvalid}
-                      />
-                      <FieldContent>
-                        <FieldLabel htmlFor={field.name}>
-                          Accept the terms and conditions
-                        </FieldLabel>
-                        {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                      </FieldContent>
-                    </Field>
-                  )
-                }}
-              </form.Field>
+              <form.AppField name="terms">
+                {(f) => <f.FieldCheck label="Accept the terms and conditions" />}
+              </form.AppField>
             </FieldGroup>
           </CardContent>
           <CardFooter className="gap-2">
-            <form.Subscribe selector={(s) => s.isSubmitting}>
-              {(isSubmitting) => (
-                <>
-                  <Button type="submit" form="demo-form" disabled={isSubmitting}>
-                    {isSubmitting && <Spinner data-icon="inline-start" />}
-                    Create account
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isSubmitting}
-                    onClick={() => {
-                      form.reset()
-                      setSubmitted(null)
-                    }}
-                  >
-                    Reset
-                  </Button>
-                </>
-              )}
-            </form.Subscribe>
+            <form.AppForm>
+              <form.SubmitButton>Create account</form.SubmitButton>
+            </form.AppForm>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                form.reset()
+                setSubmitted(null)
+              }}
+            >
+              Reset
+            </Button>
           </CardFooter>
         </Card>
       </form>
