@@ -1,6 +1,6 @@
 # Build from the project root:
-#   docker build -f deploy/Dockerfile -t lean-fe .
-#   docker run -p 8080:80 lean-fe
+#   docker build -f deploy/Dockerfile -t base-fe .
+#   docker run -p 8080:80 base-fe
 
 # ---- build ----
 FROM node:24-alpine AS build

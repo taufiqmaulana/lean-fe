@@ -1,4 +1,4 @@
-# Lean FE
+# Base FE
 
 A lean, opinionated frontend base for admin-style apps: a collapsible multilevel sidebar, light/dark/system theming, login with protected routes, a `Page` layout component and a server-driven, virtualized `DataTable`.
 
@@ -43,7 +43,7 @@ Run `pnpm check` and `pnpm build` before committing.
 | Variable               | Used by                                                               | Default         |
 | ---------------------- | --------------------------------------------------------------------- | --------------- |
 | `VITE_API_URL`         | `src/lib/api.ts`, base URL for API requests                           | `/api`          |
-| `VITE_APP_TITLE`       | `src/lib/app.ts`, app name in the sidebar, login page and browser tab | `Lean FE`       |
+| `VITE_APP_TITLE`       | `src/lib/app.ts`, app name in the sidebar, login page and browser tab | `Base FE`       |
 | `VITE_APP_DESCRIPTION` | `src/lib/app.ts`, tagline under the app name                          | `Admin console` |
 
 Vite inlines `VITE_*` variables at build time, so each environment needs its own build. Put local values in `.env.local` in the project root, which git ignores.
@@ -51,7 +51,7 @@ Vite inlines `VITE_*` variables at build time, so each environment needs its own
 ## Project structure
 
 ```
-lean-fe/
+base-fe/
 ├─ deploy/                  # Deployment only: Dockerfile, nginx config
 ├─ src/
 │  ├─ lib/                  # Non-visual code: setup, state, data, helpers
@@ -283,6 +283,6 @@ The devtools, their panels and the source annotations are removed from productio
 The `deploy/` folder builds a static image served by nginx, with a fallback to `index.html` so client-side routes work on refresh, plus long-term caching for hashed assets:
 
 ```sh
-docker build -f deploy/Dockerfile --build-arg VITE_API_URL=https://api.example.com --build-arg VITE_APP_TITLE="Acme Admin" -t lean-fe .
-docker run -p 8080:80 lean-fe
+docker build -f deploy/Dockerfile --build-arg VITE_API_URL=https://api.example.com --build-arg VITE_APP_TITLE="Acme Admin" -t base-fe .
+docker run -p 8080:80 base-fe
 ```

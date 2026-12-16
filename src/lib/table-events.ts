@@ -37,7 +37,7 @@ export type DataTableEvents = {
 
 class DataTableDevtoolsClient extends EventClient<DataTableEvents> {
   constructor() {
-    super({ pluginId: 'lean-fe-data-table' })
+    super({ pluginId: 'base-fe-data-table' })
   }
 }
 

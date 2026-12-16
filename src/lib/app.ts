@@ -30,7 +30,7 @@ import { buildTree, type Permission, type TreeNode } from '@/lib/admin'
 
 // Set VITE_APP_TITLE / VITE_APP_DESCRIPTION per environment; `||` also falls back on empty values
 export const app = {
-  title: import.meta.env.VITE_APP_TITLE || 'Lean FE',
+  title: import.meta.env.VITE_APP_TITLE || 'Base FE',
   description: import.meta.env.VITE_APP_DESCRIPTION || 'Admin console',
   icon: BoxesIcon,
 }
