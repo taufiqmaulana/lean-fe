@@ -37,5 +37,6 @@ export default defineConfig({
     alias: { '@': src },
   },
   // Same origin as the backend in dev, so the session cookie needs no CORS setup
-  server: { proxy: { '/api': 'http://localhost:8080' } },
+  // '/api/' with the slash: `src/lib/api.ts` is served at `/api.ts` and must not be proxied
+  server: { proxy: { '/api/': 'http://localhost:8080' } },
 })
